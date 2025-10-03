@@ -185,14 +185,5 @@ export function ChatInterface({ onQuery, isProcessing, disabled }: ChatInterface
         accept=".pdf,.docx,.txt,.md,.jpg,.jpeg,.png,.mp3,.wav,.mp4"
       />
     </div>
-            disabled={!query.trim() || isProcessing || disabled}
-            className="px-6 bg-accent hover:bg-accent/90 text-accent-foreground"
-          >
-            {isProcessing ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
-          </Button>
-        </div>
-        <p className="text-xs text-muted-foreground mt-2">Press Enter to send, Shift+Enter for new line</p>
-      </form>
-    </div>
   )
 }

@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from enhanced_rag_pipeline import DEFAULT_CONFIG
+from .enhanced_rag_pipeline import DEFAULT_CONFIG
 
 
 def setup_directories() -> None:

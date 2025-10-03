@@ -13,12 +13,12 @@ from typing import Any, Dict, Iterable, List, Sequence, Tuple, Literal, Optional
 import numpy as np
 from sentence_transformers import SentenceTransformer  # type: ignore
 
-from document_processor import DocumentProcessor
-from image_processor import ImageProcessor
-from answer_engine import AnswerEngine
-from audio_processor import AudioProcessor
-from video_processor import VideoProcessor
-from vector_database import VectorDatabase
+from .document_processor import DocumentProcessor
+from .image_processor import ImageProcessor
+from .answer_engine import AnswerEngine
+from .audio_processor import AudioProcessor
+from .video_processor import VideoProcessor
+from .vector_database import VectorDatabase
 
 
 DEFAULT_CONFIG: Dict[str, Any] = {
@@ -328,13 +328,14 @@ class EnhancedRAGPipeline:
 
         metadatas: List[Dict[str, Any]] = []
         for chunk, text in zip(chunks, texts):
+            meta = chunk.get("metadata", {})
             metadatas.append(
                 {
-                    "source": chunk["source"],
-                    "type": chunk["type"],
-                    "page": chunk.get("page"),
+                    "source": meta.get("source", "unknown"),
+                    "type": meta.get("type", "document"),
+                    "page": meta.get("page"),
                     "chunk_id": chunk["chunk_id"],
-                    "file_path": chunk["file_path"],
+                    "file_path": meta.get("file_path", ""),
                     "text": text,
                     "modality": "text",
                 }
@@ -351,10 +352,10 @@ class EnhancedRAGPipeline:
         for result in results:
             if "embedding" in result:
                 embedding = result["embedding"].reshape(1, -1)
-                metadata = result["metadata"].copy()
+                metadata = result.get("metadata", {}).copy()
                 metadata.update({
-                    "chunk_id": result["chunk_id"],
-                    "text": result["text"],
+                    "chunk_id": result.get("chunk_id"),
+                    "text": result.get("text", ""),
                     "modality": "image",
                 })
                 self.vector_db.add_embeddings(embedding, [metadata], "image")
@@ -373,14 +374,15 @@ class EnhancedRAGPipeline:
 
         metadatas: List[Dict[str, Any]] = []
         for segment, text in zip(segments, texts):
+            meta = segment if isinstance(segment, dict) else {}
             metadatas.append(
                 {
-                    "source": segment["source"],
-                    "type": segment["type"],
-                    "chunk_id": segment["chunk_id"],
-                    "file_path": segment["file_path"],
-                    "start_time": segment.get("start_time"),
-                    "end_time": segment.get("end_time"),
+                    "source": meta.get("source", "audio"),
+                    "type": meta.get("type", "audio"),
+                    "chunk_id": meta.get("chunk_id"),
+                    "file_path": meta.get("file_path", ""),
+                    "start_time": meta.get("start_time"),
+                    "end_time": meta.get("end_time"),
                     "text": text,
                     "modality": "audio",
                 }

@@ -176,30 +176,15 @@ class VectorDatabase:
 
     # ------------------------------------------------------------------
     def _load_if_available(self) -> None:
-        """Load persisted indices and metadata if available."""
+        """Load persisted indices and metadata if available (per-modality files)."""
         for modality, index_info in self.indices.items():
             index_file = self.index_dir / f"faiss_{modality}.index"
             metadata_file = self.index_dir / f"metadata_{modality}.json"
             
             if index_file.exists() and metadata_file.exists():
-                # Load index
                 index_info['index'] = faiss.read_index(str(index_file))
-                
-                # Load metadata
                 with metadata_file.open("r", encoding="utf-8") as handle:
                     index_info['metadata'] = json.load(handle)
-
-    # ------------------------------------------------------------------
-    def _load_if_available(self) -> None:
-        index_file = self.index_dir / "faiss.index"
-        metadata_file = self.index_dir / "metadata.pkl"
-
-        if not index_file.exists() or not metadata_file.exists():
-            return
-
-        self.index = faiss.read_index(str(index_file))
-        with metadata_file.open("rb") as handle:
-            self.metadata = pickle.load(handle)
 
 
 __all__ = ["VectorDatabase"]

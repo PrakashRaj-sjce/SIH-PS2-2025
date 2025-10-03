@@ -16,8 +16,8 @@ from moviepy.editor import VideoFileClip
 import yt_dlp
 from PIL import Image
 
-from scripts.audio_processor import AudioProcessor
-from scripts.image_processor import ImageProcessor
+from .audio_processor import AudioProcessor
+from .image_processor import ImageProcessor
 
 class VideoProcessor:
     """Process video files and YouTube links, extracting frames, audio, and metadata."""

@@ -9,9 +9,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from typing import Any, Dict
 
-from enhanced_rag_pipeline import EnhancedRAGPipeline
-from mistral_rag import MistralRAG
-from config import MISTRAL_API_KEY
+from .enhanced_rag_pipeline import EnhancedRAGPipeline
+from .mistral_rag import MistralRAG
+from .config import MISTRAL_API_KEY
 
 PIPELINE = EnhancedRAGPipeline()
 MISTRAL = MistralRAG(MISTRAL_API_KEY)
@@ -30,6 +30,24 @@ class RAGRequestHandler(BaseHTTPRequestHandler):
 
     def do_OPTIONS(self) -> None:  # noqa: N802
         self._set_headers()
+
+    def do_GET(self) -> None:  # noqa: N802
+        try:
+            if self.path in ("/", "/health"):
+                self._set_headers(200)
+                self.wfile.write(json.dumps({"status": "ok"}).encode("utf-8"))
+                return
+
+            if self.path == "/stats":
+                self._set_headers(200)
+                self.wfile.write(json.dumps(PIPELINE.get_stats()).encode("utf-8"))
+                return
+
+            self._set_headers(404)
+            self.wfile.write(json.dumps({"error": "Endpoint not found"}).encode("utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            self._set_headers(500)
+            self.wfile.write(json.dumps({"error": str(exc)}).encode("utf-8"))
 
     def do_POST(self) -> None:  # noqa: N802
         length = int(self.headers.get("Content-Length", 0))

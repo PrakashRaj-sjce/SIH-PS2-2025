@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useCallback, useState } from "react"
+import { useCallback, useRef, useState } from "react"
 import { Upload, FileText, Image, Music } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -12,6 +12,7 @@ interface FileUploadZoneProps {
 
 export function FileUploadZone({ onFilesUploaded }: FileUploadZoneProps) {
   const [isDragging, setIsDragging] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   const handleDrop = useCallback(
     (e: React.DragEvent) => {
@@ -61,6 +62,16 @@ export function FileUploadZone({ onFilesUploaded }: FileUploadZoneProps) {
           }
         `}
       >
+        {/* Full-surface invisible input to ensure clicks always open file dialog */}
+        <input
+          ref={inputRef}
+          type="file"
+          multiple
+          accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.webp,.mp3,.wav,.m4a,.ogg"
+          onChange={handleFileSelect}
+          className="absolute inset-0 opacity-0 cursor-pointer"
+          aria-label="Upload files"
+        />
         <div className="flex flex-col items-center gap-4">
           <div className="p-4 rounded-full bg-primary/10">
             <Upload className="h-8 w-8 text-primary" />
@@ -91,19 +102,10 @@ export function FileUploadZone({ onFilesUploaded }: FileUploadZoneProps) {
           <Button
             size="lg"
             className="mt-4 bg-accent hover:bg-accent/90 text-accent-foreground"
-            onClick={() => document.getElementById("file-input")?.click()}
+            onClick={() => inputRef.current?.click()}
           >
             Browse Files
           </Button>
-
-          <input
-            id="file-input"
-            type="file"
-            multiple
-            accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.webp,.mp3,.wav,.m4a,.ogg"
-            onChange={handleFileSelect}
-            className="hidden"
-          />
         </div>
       </div>
     </div>

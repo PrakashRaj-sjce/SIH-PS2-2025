@@ -6,53 +6,26 @@ const RAG_SERVER_URL = process.env.RAG_SERVER_URL ?? "http://127.0.0.1:8000"
 
 export async function POST(request: NextRequest) {
   try {
-    // Handle both JSON and FormData
-    let query = {}
     let searchType = "mmr"
     let k = 5
-    
-    if (request.headers.get("content-type")?.includes("multipart/form-data")) {
-      const formData = await request.formData()
-      const text = formData.get("text")
-      const file = formData.get("file") as File | null
-      const targetModality = formData.get("targetModality")
-      
-      if (text) {
-        query = { ...query, text }
-      }
-      
-      if (file) {
-        if (file.type.startsWith("image/")) {
-          const arrayBuffer = await file.arrayBuffer()
-          query = { ...query, image: new Uint8Array(arrayBuffer) }
-        } else if (file.type.startsWith("audio/")) {
-          const arrayBuffer = await file.arrayBuffer()
-          query = { ...query, audio: new Uint8Array(arrayBuffer) }
-        } else {
-          // For documents, use the ingest endpoint
-          const formData = new FormData()
-          formData.append("file", file)
-          await fetch(`${RAG_SERVER_URL}/ingest`, {
-            method: "POST",
-            body: formData,
-          })
-        }
-      }
-      
-      if (targetModality) {
-        query = { ...query, targetModality }
-      }
-    } else {
-      const body = await request.json()
-      query = body.query
-      searchType = body.searchType ?? searchType
-      k = body.k ?? k
+    let queryText = ""
+
+    // Only support JSON here; map objects to a string if needed
+    const body = await request.json().catch(() => ({}))
+    const incoming = body?.query
+    if (typeof incoming === "string") {
+      queryText = incoming
+    } else if (incoming && typeof incoming === "object" && typeof incoming.text === "string") {
+      queryText = incoming.text
     }
+
+    searchType = body?.searchType ?? searchType
+    k = body?.k ?? k
 
     const backendResponse = await fetch(`${RAG_SERVER_URL}/query`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query, searchType, k }),
+      body: JSON.stringify({ query: queryText, searchType, k }),
     })
 
     if (!backendResponse.ok) {
